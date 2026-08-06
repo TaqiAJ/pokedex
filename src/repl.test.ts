@@ -1,30 +1,32 @@
-import { cleanInput } from "./repl.js";
-import { describe, expect, test } from "vitest";
+import { expect, test } from "vitest";
+import { Cache } from "./pokecache.js";
 
-describe.each([
-  {
-    input: "  hello  world  ",
-    expected: ["hello", "world"],
-  },
-  {
-    input: "Charmander Bulbasaur PIKACHU",
-    expected: ["charmander", "bulbasaur", "pikachu"],
-  },
-  {
-    input: "   ",
-    expected: [],
-  },
-])("cleanInput($input)", ({ input, expected }) => {
-  test(`Expected: ${expected}`, () => {
-    // 1. Call cleanInput with the input
-    const actual = cleanInput(input);
+test("Cache add and get", () => {
+  const cache = new Cache(1000);
+  cache.add("https://example.com", "test data");
 
-    // 2. Check that the returned array length matches
-    expect(actual).toHaveLength(expected.length);
+  const val = cache.get<string>("https://example.com");
+  expect(val).toBe("test data");
 
-    // 3. Loop over each item and assert equality
-    for (const i in expected) {
-      expect(actual[i]).toBe(expected[i]);
-    }
-  });
+  cache.stopReapLoop();
+});
+
+test.concurrent.each([
+  {
+    key: "https://example.com",
+    val: "testdata",
+    interval: 10,
+    waitTime: 100,
+  },
+])("Reap loop removes old entries", async ({ key, val, interval, waitTime }) => {
+  const cache = new Cache(interval);
+  cache.add(key, val);
+
+  expect(cache.get(key)).toBe(val);
+
+  await new Promise((resolve) => setTimeout(resolve, waitTime));
+
+  expect(cache.get(key)).toBeUndefined();
+
+  cache.stopReapLoop();
 });

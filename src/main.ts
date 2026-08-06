@@ -1,31 +1,23 @@
-import readline from "readline";
+import { initState, type State } from "./state.js";
 import { cleanInput } from "./repl.js";
-import { getCommands } from "./command.js";
 
-export function startREPL() {
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-    prompt: "Pokedex > ",
-  });
+export function startREPL(state: State) {
+  state.rl.prompt();
 
-  const commands = getCommands();
-
-  rl.prompt();
-
-  rl.on("line", (line: string) => {
+  state.rl.on("line", async (line: string) => {
     const words = cleanInput(line);
 
     if (words.length === 0) {
-      rl.prompt();
+      state.rl.prompt();
       return;
     }
 
     const commandName = words[0];
+    const args = words.slice(1);
 
-    if (commandName in commands) {
+    if (commandName in state.commands) {
       try {
-        commands[commandName].callback(commands);
+        await state.commands[commandName].callback(state, ...args);
       } catch (err) {
         console.error(err);
       }
@@ -33,8 +25,9 @@ export function startREPL() {
       console.log("Unknown command");
     }
 
-    rl.prompt();
+    state.rl.prompt();
   });
 }
 
-startREPL();
+const state = initState();
+startREPL(state);

@@ -1,11 +1,12 @@
+import type { CLICommand } from "./state.js";
 import { commandExit } from "./command_exit.js";
 import { commandHelp } from "./command_help.js";
-
-export type CLICommand = {
-  name: string;
-  description: string;
-  callback: (commands: Record<string, CLICommand>) => void;
-};
+import { commandMap } from "./command_map.js";
+import { commandMapb } from "./command_mapb.js";
+import { commandExplore } from "./command_explore.js";
+import { commandCatch } from "./command_catch.js";
+import { commandInspect } from "./command_inspect.js";
+import { commandPokedex } from "./command_pokedex.js";
 
 export function getCommands(): Record<string, CLICommand> {
   return {
@@ -18,6 +19,36 @@ export function getCommands(): Record<string, CLICommand> {
       name: "exit",
       description: "Exit the Pokedex",
       callback: commandExit,
+    },
+    map: {
+      name: "map",
+      description: "Displays the next 20 location areas",
+      callback: commandMap,
+    },
+    mapb: {
+      name: "mapb",
+      description: "Displays the previous 20 location areas",
+      callback: commandMapb,
+    },
+    explore: {
+      name: "explore",
+      description: "Explore a location area to see its Pokemon",
+      callback: commandExplore,
+    },
+    catch: {
+      name: "catch",
+      description: "Attempt to catch a Pokemon",
+      callback: commandCatch,
+    },
+    inspect: {
+      name: "inspect",
+      description: "Inspect details of a caught Pokemon",
+      callback: commandInspect,
+    },
+    pokedex: {
+      name: "pokedex",
+      description: "See all the Pokemon you have caught",
+      callback: commandPokedex,
     },
   };
 }
